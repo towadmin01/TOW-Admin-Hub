@@ -95,3 +95,55 @@ ul.tc{margin:0;padding-left:18px}ul.tc li{margin:0 0 6px;font-size:14px}ul.tc li
 #statusBar.err{border-color:#e6c4b4;color:var(--warn);background:#fdf6f3}
 .spin{width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .7s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* ===== TOW Admin Hub ===== */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px}
+.stab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;cursor:pointer;font:500 12.5px Jost;color:var(--brown)}
+.stab.on{background:var(--soft);border-color:var(--gold)}
+.stab .c{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c9853f;color:#fff;font-size:11px;margin-left:5px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:600 30px/1 "Cormorant Garamond",serif;color:var(--brown)}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.cnt{font:500 11px Jost;background:#c9853f;color:#fff;border-radius:10px;padding:1px 7px}
+.need{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.need:first-of-type{border-top:0}
+.need .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);flex:none}
+.need .t{flex:1;min-width:0;font-size:14px}.need .t b{font-weight:500}.need .t small{display:block;color:var(--muted);font-size:12.5px}
+.need .nb{display:flex;gap:6px;flex:none}
+.wk{font:500 11px Jost;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.ev{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.ev:hover{background:var(--soft)}
+.ev.ev2{grid-template-columns:minmax(0,1fr) auto;cursor:default}.ev.ev2:first-of-type{border-top:0}.ev.ev2:hover{background:none}
+.ev .d{text-align:center;line-height:1.1}.ev .d b{display:block;font:600 21px "Cormorant Garamond",serif;color:var(--brown)}.ev .d span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.ev .t{font-size:14px}.ev .t small{display:block;color:var(--muted);font-size:12.5px}
+.warnt{color:var(--warn)!important}
+.tag{font:500 11px Jost;padding:3px 9px;border-radius:20px;white-space:nowrap;display:inline-block;vertical-align:middle}
+.t-pre{background:#ece3f3;color:#5b3f7a}.t-gs{background:#f6e7d6;color:#8a4f1d}.t-apt{background:#e2eee3;color:#3e6a43}.t-prog{background:#e1ebf3;color:#2f5a7a}.t-task{background:#f1ece1;color:#7a6a4a}.t-min{background:#f3e0e6;color:#8a3a55}.t-warn{background:#f8e1da;color:#a0402b}
+.unitr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.unitr:first-of-type{border-top:0}
+.dot.free{background:#4f7a4a}.dot.busy{background:#a5532a}
+.hlinks h2{display:flex}.hlinks a{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}.hlinks a:first-of-type{border-top:0}
+.calbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.cb1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cb1 h2{min-width:150px;justify-content:center}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:500 12.5px Jost;padding:6px 12px;border-radius:20px;border:1px solid transparent;cursor:pointer;user-select:none}
+.chip.all{border-color:var(--brown);background:#fff;color:var(--brown)}
+.chip.offc{background:#fff!important;color:#aaa!important;border-color:var(--line);text-decoration:line-through}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.wh{font:500 10.5px Jost;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
+.cd{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;font-size:11.5px;min-width:0}
+.cd.wkv{min-height:220px}.cd.out{background:#fbf9f5}.cd.out .dn{color:#ccc}.cd.today{background:#fff8ea}
+.cd.today .dn{background:var(--brown);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.dn{font-weight:500;color:var(--brown);margin-bottom:3px}
+.ce{border-radius:5px;padding:2px 5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ce.w{box-shadow:inset 3px 0 0 #c0583a}.more{font-size:11px;color:var(--gold);cursor:pointer;padding:0 4px}
+.stg{display:inline-flex;gap:4px;flex-wrap:wrap}.stg i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:10px;background:#eee;color:#777;white-space:nowrap}
+.stg i.ok{background:#e2eee3;color:#3e6a43}.stg i.nx{background:#fff0d9;color:#8a5a1d}.stg i.hold{background:#f8e1da;color:#a0402b}.stg i.skip{background:#f4f4f4;color:#aaa;text-decoration:line-through}
+.htab tr.clk{cursor:pointer}.htab tr.clk:hover td{background:var(--soft)}
+.htab tr.mrow td{background:var(--soft);font:600 15px "Cormorant Garamond",serif;color:var(--brown);padding:6px 8px}
+.htab tr.cx td{opacity:.5;text-decoration:line-through}.htab tr.past td{opacity:.6}
+.clamp{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvh{font:600 16px "Cormorant Garamond",serif;color:var(--brown);margin:16px 0 6px;display:flex;gap:8px;align-items:center}
+.rv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.rv input{width:auto;margin-top:3px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.hgrid{grid-template-columns:1fr}.need{flex-wrap:wrap}.need .nb{margin-left:46px}.cd{min-height:70px}.ce{font-size:10px;padding:1px 3px}.wh{font-size:9px;padding:4px}}

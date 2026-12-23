@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>TOW Apartment Stay Log · Admin</title>
+<title>TOW Admin Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261125a">
+<link rel="stylesheet" href="style.css?v=20261223a">
 <link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -115,7 +115,7 @@ tr.grow.off td{opacity:.75}tr.trow:hover td{background:var(--soft)}
 <div class="wrap" id="loginView">
   <section class="card" style="margin-top:50px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px">
-      <div><div class="eyebrow">Tabernacle of Worship</div><h1 style="margin:6px 0 2px;font-size:26px;white-space:nowrap">Apartment Stay Log</h1><div class="muted small">Admin use only.</div></div>
+      <div><div class="eyebrow">Tabernacle of Worship</div><h1 style="margin:6px 0 2px;font-size:26px;white-space:nowrap">TOW Admin Hub</h1><div class="muted small">Admin use only.</div></div>
       <img src="logo-mark.png" alt="TOW" style="width:56px;height:56px;flex:none">
     </div>
     <div class="f"><label>Admin passcode</label><input id="passcode" type="password"></div>
@@ -127,7 +127,7 @@ tr.grow.off td{opacity:.75}tr.trow:hover td{background:var(--soft)}
 
 <div class="wrap wide hide" id="appView">
   <header class="bar">
-    <div style="display:flex;gap:14px;align-items:center"><img src="logo-mark.png" alt="TOW" style="width:52px;height:52px"><div><div class="eyebrow">Tabernacle of Worship · Admin</div><h1 style="margin-bottom:0">Apartment Stay Log</h1></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><img src="logo-mark.png" alt="TOW" style="width:52px;height:52px"><div><div class="eyebrow">Tabernacle of Worship · Admin</div><h1 style="margin-bottom:0">TOW Admin Hub</h1></div></div>
     <div class="actions">
       <button class="btn sm" id="refreshBtn">↻ Refresh</button>
       <button class="btn sm" id="xlsBtn">⬇ Excel</button>
@@ -140,9 +140,11 @@ tr.grow.off td{opacity:.75}tr.trow:hover td{background:var(--soft)}
     </div>
   </header>
   <nav class="tabs topnav" id="tabs"></nav>
+  <div id="subtabs" class="subtabs hide"></div>
+  <div id="hubWrap" class="hide"></div>
   <div class="stats" id="stats"></div>
   <section class="card" id="unitsCard"><h2>Units today</h2><div class="units" id="units"></div></section>
-  <section class="card">
+  <section class="card" id="mainCard">
     <div class="filters" id="filters">
       <input id="q" placeholder="Search name, ministry, personnel…">
       <select id="fStatus"></select>
@@ -173,10 +175,12 @@ tr.grow.off td{opacity:.75}tr.trow:hover td{background:var(--soft)}
 <datalist id="unitList"><option>1</option><option>2</option><option>3</option><option>4</option><option>2 &amp; 4</option></datalist>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261125a"></script>
-<script src="app.js?v=20261125a"></script>
+<script src="config.js?v=20261223a"></script>
+<script src="app.js?v=20261223a"></script>
+<script src="pdfread.js?v=20261223a"></script>
+<script src="hub.js?v=20261223a"></script>
 <script>
-let KEY = "", SHEET = null, FOLDER = "", S = [], HS = [], AP = [], MINS = [], SITE = "", TAB = "inbox", cur = null, LAST_BACKUP = null;
+let ROLE = "owner", APT_CODE_SET = false, KEY = "", SHEET = null, FOLDER = "", S = [], HS = [], AP = [], MINS = [], SITE = "", TAB = "home", cur = null, LAST_BACKUP = null;
 const STAY_STATUS = ["Requested", "Booked", "Confirmed", "Checked-in", "Completed", "Cancelled"];
 const HOST_STATUS = ["Scheduled", "Link sent", "In progress", "Submitted", "Received", "Sent to Accounts", "Closed"];
 const HEAD = ["Stay ID","Status","Category","Name of User","Main Guest","Purpose of Use","Ministry","Ministry Head","Attending Personnel","Contact No.","Unit No.","No. of Guests","Arrival","Departure","Nights","Vehicle Details","Church Transport","Transport PIC","Guest Preferences / Special Notes","Love Gift (RM)","Love Gift Ref","Special Arrangement","Step 1: Assign Cleaners","Step 2: Unit Preparation","Step 3: Guest Essentials","Step 4: Before Check-in","Step 5: Meal Arrangement","Step 6: After Check-out","Final Checked By","Final Check Date","Additional Notes","Source","Approved By","Approved At","Submitted At","Acknowledged At","Hosting ID","PDF"];
@@ -194,7 +198,7 @@ $("loginBtn").onclick = async () => {
 if (typeof pwToggle === "function") pwToggle("passcode"); else alert("Please upload the latest app.js and style.css to GitHub as well.");
 $("logout").onclick = e => { e.preventDefault(); if ($("logout").dataset.c !== "1") { $("logout").dataset.c = "1"; $("logout").title = "Tap again to sign out"; toast("Tap ⎋ again to sign out"); setTimeout(() => $("logout").dataset.c = "", 3000); return } store.del("tow-admin-key"); location.reload() };
 $("linksBtn").onclick = () => { TAB = "admin"; render(); window.scrollTo({ top: 0, behavior: "smooth" }) };
-async function load() { const j = await call("list"); SHEET = j.sheet || null; FOLDER = j.folderUrl || ""; S = j.stays; HS = j.hosting; AP = j.approvals || []; MINS = j.ministries; SITE = /YOUR-GITHUB/i.test(j.site || "") ? location.origin + location.pathname.replace(/[^/]*$/, "") : j.site; LAST_BACKUP = j.lastBackup || null; render(); showBackup() }
+async function load() { const j = await call("list"); ROLE = j.role || "owner"; APT_CODE_SET = !!j.aptCodeSet; if (ROLE === "owner") await hubLoad(); else if (!["inbox", "gstays", "pstays", "reports"].includes(TAB)) TAB = "inbox"; applyRole(); SHEET = j.sheet || null; FOLDER = j.folderUrl || ""; S = j.stays; HS = j.hosting; AP = j.approvals || []; MINS = j.ministries; SITE = /YOUR-GITHUB/i.test(j.site || "") ? location.origin + location.pathname.replace(/[^/]*$/, "") : j.site; LAST_BACKUP = j.lastBackup || null; render(); showBackup() }
 $("refreshBtn").onclick = async () => { try { await load(); toast("Up to date") } catch (e) { toast(e.message) } };
 function openFromHash() { const id = decodeURIComponent(location.hash.slice(1)); if (!id) return; const s = S.find(x => x["Stay ID"] === id); if (s) return openStay(s); const h = HS.find(x => x["Hosting ID"] === id); if (h) openHost(h) }
 window.addEventListener("hashchange", openFromHash);
@@ -228,16 +232,26 @@ function renderUnits() {
   }).join("");
 }
 const inboxItems = () => [...S.filter(r => r.Status === "Requested").map(r => ({ t: "stay", r })), ...HS.filter(h => h.Status === "Submitted").map(h => ({ t: "host", r: h }))];
+function applyRole() {
+  const apt = ROLE === "apt";
+  ["newHostBtn", "linksBtn"].forEach(id => $(id).classList.toggle("hide", apt));
+  document.querySelector("#appView .eyebrow").textContent = apt ? "Tabernacle of Worship · Apartment Admin" : "Tabernacle of Worship · Admin";
+  document.querySelector("#appView h1").textContent = apt ? "TOW Apartments" : "TOW Admin Hub";
+}
 function renderTabs() {
-  const n = inboxItems().length;
-  $("tabs").innerHTML = [["inbox", "Inbox", n], ["gstays", "🎤 Guest speaker stays"], ["pstays", "🏠 Paid stays"], ["hosting", "Speaker schedule"], ["reports", "Reports"], ["admin", "⚙ Admin"]].map(([k, l, c]) => `<button class="tab ${TAB === k ? "on" : ""}" data-t="${k}">${l}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("");
-  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { TAB = b.dataset.t; $("fStatus").value = ""; render(); if (window.scrollY > 200) window.scrollTo({ top: 0, behavior: "smooth" }) });
+  const n = inboxItems().length, isApt = APT_TABS.includes(TAB), hub = HUB_TABS.includes(TAB), nd = ROLE === "owner" ? needsYou().length : 0;
+  let main = [["home", "🏡 Home", nd], ["cal", "🗓 Calendar"], ["preach", "📖 Preaching"], ["hosting", "🎤 Guest speakers"], ["apt", "🏠 Apartments", n], ["prog", "📅 Programmes"], ["tasks", "🔁 Routine tasks"], ["reports", "📊 Reports"]];
+  if (ROLE === "apt") main = main.filter(([k]) => k === "apt" || k === "reports");
+  $("tabs").innerHTML = main.map(([k, l, c]) => `<button class="tab ${(k === "apt" ? isApt : TAB === k) ? "on" : ""}" data-t="${k}">${l}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("");
+  $("subtabs").innerHTML = [["inbox", "Inbox", n], ["gstays", "🎤 Guest speaker stays"], ["pstays", "🏠 Paid stays"]].map(([k, l, c]) => `<button class="stab ${TAB === k ? "on" : ""}" data-t="${k}">${l}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("");
+  $("subtabs").classList.toggle("hide", !isApt);
+  document.querySelectorAll(".tab,.stab").forEach(b => b.onclick = () => { TAB = b.dataset.t === "apt" ? "inbox" : b.dataset.t; $("fStatus").value = ""; render(); if (window.scrollY > 200) window.scrollTo({ top: 0, behavior: "smooth" }) });
   const st = TAB === "hosting" ? HOST_STATUS : STAY_STATUS, fs = $("fStatus").value;
   $("fStatus").innerHTML = `<option value="">All status</option>` + st.map(s => `<option>${s}</option>`).join(""); $("fStatus").value = st.includes(fs) ? fs : "";
-  $("filters").classList.toggle("hide", TAB === "inbox" || TAB === "reports");
+  $("hubWrap").classList.toggle("hide", !hub); $("mainCard").classList.toggle("hide", hub);
   $("tableWrap").classList.toggle("hide", TAB === "reports" || TAB === "admin"); $("reportWrap").classList.toggle("hide", TAB !== "reports"); $("adminWrap").classList.toggle("hide", TAB !== "admin");
   $("filters").classList.toggle("hide", ["inbox", "reports", "admin"].includes(TAB));
-  const dash = !["reports", "admin"].includes(TAB); $("stats").classList.toggle("hide", !dash); $("unitsCard").classList.toggle("hide", !dash);
+  const dash = isApt; $("stats").classList.toggle("hide", !dash); $("unitsCard").classList.toggle("hide", !dash);
   if (SHEET && SHEET.url) { $("sheetBtn").href = SHEET.url; $("sheetBtn").title = "Open Google Sheet · " + SHEET.name; $("sheetBtn").classList.remove("hide") }
   if (FOLDER) { $("driveBtn").href = FOLDER; $("driveBtn").classList.remove("hide") }
 }
@@ -252,6 +266,7 @@ function grouped(tab, rows, dateOf, cols, noun, rowHtml) {
     return `<tr class="grow${off ? " off" : ""}" data-g="${esc(key)}"><td colspan="${cols}"><span class="geye">${off ? EYE_OFF_SVG : EYE_SVG}</span><b>${esc(g.y)}</b><span class="gcnt">${g.rows.length} ${noun}${g.rows.length === 1 ? "" : "s"}</span>${off ? '<span class="small muted" style="margin-left:auto">hidden · tap to show</span>' : ""}</td></tr>` + (off ? "" : g.rows.map(rowHtml).join("")) }).join("");
 }
 function renderTable() {
+  if (HUB_TABS.includes(TAB)) return renderHub();
   if (TAB === "reports") return renderReport();
   if (TAB === "admin") return renderAdmin();
   const q = $("q").value.toLowerCase(), fs = $("fStatus").value, fu = $("fUnit").value, fy = $("fYear").value;
@@ -542,6 +557,7 @@ function renderAdmin() {
       <div class="url" style="margin-bottom:10px"><span class="small muted">Page for all heads:</span><code>${esc(headUrl)}</code><button class="btn sm" data-copy="${esc(headUrl)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(headUrl)}">Open</a></div>
       <div class="btns" style="margin-bottom:10px;align-items:center"><button class="btn sm" id="iniCodes">✨ Set all codes from initials (e.g. ML001)</button><span class="small muted">Or type your own code for each head (4–12 letters/numbers) and tap Save.</span></div>
       <div style="overflow-x:auto"><table><thead><tr><th>Ministry Head</th><th>Ministries</th><th>Passcode</th><th></th></tr></thead><tbody>${heads.map((h, i) => `<tr><td><b style="font-weight:500">${esc(h.head)}</b><div class="small muted">${esc(h.whatsapp || "No WhatsApp no.")}</div></td><td class="small">${h.ministries.map(esc).join("<br>")}</td><td><div style="display:flex;gap:6px;align-items:center"><input class="codein" data-h="${esc(h.head)}" value="${esc(h.passcode || "")}" maxlength="12" style="width:110px;padding:7px 9px;font:500 14px Jost;letter-spacing:.08em;text-transform:uppercase"><button class="btn sm savec" data-h="${esc(h.head)}">Save</button></div></td><td><div class="btns"><a class="btn sm" target="_blank" rel="noopener" href="${esc(waLink(h.whatsapp, headMsg(h)))}">💬 Send link &amp; code</a></div></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="box" style="--accent:#4f6b5a"><h3>🔐 Vault</h3><p>Logins for TOW accounts, locked with your own master passphrase. Everything is encrypted on this device before saving, so the Sheet only stores scrambled text.</p><div id="vaultWrap"></div></div>
     <div class="box" style="--accent:#a0674b"><h3>☁️ Backup</h3><p>A full copy is saved to Drive every night (TOW Apartment Records → Backups, latest 30 kept).</p>
       <div class="btns" style="align-items:center"><button class="btn sm" id="admBackup">☁️ Back up now</button><span class="small muted" id="admBackupInfo">${LAST_BACKUP ? "Last backup: " + fmtShort(LAST_BACKUP.at) + (LAST_BACKUP.auto ? " (auto)" : "") : "No backup yet"}</span>${LAST_BACKUP && LAST_BACKUP.url ? `<a class="btn sm" target="_blank" rel="noopener" href="${esc(LAST_BACKUP.url)}">Open last backup</a>` : ""}</div></div>
   </div>`;
@@ -557,7 +573,60 @@ function renderAdmin() {
     try { const j = await call("initialsCodes"); MINS = j.ministries; renderAdmin(); toast("Codes set from initials. Send each head their new code.") } catch (e) { }
   };
   $("admBackup").onclick = async () => { $("admBackup").disabled = true; try { const j = await call("backup"); LAST_BACKUP = j.backup; renderAdmin() } catch (e) { $("admBackup").disabled = false } };
+  renderVault(); hubAdminBox();
 }
+
+/* ---------- Vault: AES-256-GCM, key from PBKDF2-SHA256 (310k rounds); passphrase never leaves the browser ---------- */
+const V = { blob: null, updated: "", key: null, salt: null, items: null, edit: null, timer: null };
+const VIT = 310000, enc8 = new TextEncoder(), dec8 = new TextDecoder();
+const b64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s) };
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function vKey(pass, salt, it = VIT) { const base = await crypto.subtle.importKey("raw", enc8.encode(pass), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]) }
+async function vEncrypt() { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, V.key, enc8.encode(JSON.stringify({ items: V.items }))); return JSON.stringify({ v: 1, kdf: "PBKDF2-SHA256", it: VIT, salt: b64(V.salt), iv: b64(iv), ct: b64(ct) }) }
+async function vDecrypt(pass) { const o = JSON.parse(V.blob), salt = ub64(o.salt), key = await vKey(pass, salt, o.it || VIT); const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(o.iv) }, key, ub64(o.ct)); V.key = key; V.salt = salt; V.items = JSON.parse(dec8.decode(pt)).items || [] }
+function vLock(msg) { V.key = V.salt = V.items = V.edit = null; clearTimeout(V.timer); renderVault(); if (msg) toast(msg) }
+function vTouch() { clearTimeout(V.timer); V.timer = setTimeout(() => vLock("Vault locked after 5 minutes"), 5 * 60 * 1000) }
+async function vSave() { const blob = await vEncrypt(); const j = await call("vaultSave", { blob }); V.blob = j.vault.blob; V.updated = j.vault.updated }
+function renderVault() {
+  const w = $("vaultWrap"); if (!w) return;
+  if (!window.crypto || !crypto.subtle) { w.innerHTML = '<p class="small muted">This browser cannot encrypt. Open the admin page over https in Chrome or Safari.</p>'; return }
+  if (V.blob === null) { w.innerHTML = '<button class="btn sm" id="vOpen">🔐 Open vault</button>'; $("vOpen").onclick = async () => { $("vOpen").disabled = true; try { const j = await call("vaultGet"); V.blob = j.vault.blob || ""; V.updated = j.vault.updated; renderVault() } catch (e) { $("vOpen").disabled = false } }; return }
+  const pw = id => `<div class="pw"><input type="password" id="${id}" autocomplete="new-password" style="width:100%"><button type="button" class="pwbtn" data-eye="${id}" title="Show">👁</button></div>`;
+  if (!V.blob) {
+    w.innerHTML = `<p class="small"><b>Set up your master passphrase.</b> Use a long phrase you'll remember (at least 12 characters, e.g. 4 random words). <b>It cannot be recovered.</b> If you forget it, the vault can't be opened by anyone. Write it down and keep it somewhere safe offline. Don't use the admin password.</p>
+      <div class="row" style="grid-template-columns:1fr 1fr;gap:10px"><label>Master passphrase${pw("vP1")}</label><label>Type it again${pw("vP2")}</label></div>
+      <div class="btns" style="margin-top:10px"><button class="btn sm pri" id="vCreate">Create vault</button></div>`;
+    $("vCreate").onclick = async () => { const a = $("vP1").value, b = $("vP2").value; if (a.length < 12) return toast("Use at least 12 characters."); if (a !== b) return toast("The two passphrases don't match."); $("vCreate").disabled = true; try { V.salt = crypto.getRandomValues(new Uint8Array(16)); V.key = await vKey(a, V.salt); V.items = []; await vSave(); vTouch(); renderVault(); toast("Vault created 🔐") } catch (e) { $("vCreate").disabled = false } };
+  } else if (!V.key) {
+    w.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label style="flex:1;min-width:220px">Master passphrase${pw("vPass")}</label><button class="btn sm pri" id="vUnlock">Unlock</button></div><p class="small muted" style="margin-top:6px">${V.updated ? "Last saved " + fmtShort(V.updated) + ". " : ""}Locks again after 5 minutes.</p>`;
+    const go = async () => { $("vUnlock").disabled = true; $("vUnlock").textContent = "Unlocking…"; try { await vDecrypt($("vPass").value); vTouch(); renderVault() } catch (e) { toast("Wrong passphrase."); $("vUnlock").disabled = false; $("vUnlock").textContent = "Unlock"; $("vPass").select() } };
+    $("vUnlock").onclick = go; $("vPass").addEventListener("keydown", e => { if (e.key === "Enter") go() }); setTimeout(() => $("vPass").focus(), 50);
+  } else {
+    const it = V.items.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    const ed = V.edit;
+    w.innerHTML = `<div class="btns" style="margin-bottom:10px;align-items:center"><button class="btn sm pri" id="vAdd">＋ Add login</button><button class="btn sm" id="vLockB">🔒 Lock</button><button class="btn sm" id="vChange">Change passphrase</button><span class="small muted">${it.length} login${it.length === 1 ? "" : "s"}</span></div>
+      ${ed ? `<div class="box" style="margin:0 0 12px;background:#faf5ea"><div class="row" style="grid-template-columns:1fr 1fr;gap:10px">
+        <label>Account name<input id="vN" value="${esc(ed.name || "")}" placeholder="e.g. Zoom"></label><label>Website<input id="vU" value="${esc(ed.url || "")}" placeholder="https://"></label>
+        <label>Username / email<input id="vL" value="${esc(ed.user || "")}" autocomplete="off"></label><label>Password<div class="pw"><input type="password" id="vW" value="${esc(ed.pass || "")}" autocomplete="new-password" style="width:100%"><button type="button" class="pwbtn" data-eye="vW">👁</button></div></label>
+        <label style="grid-column:1/-1">Notes<input id="vO" value="${esc(ed.notes || "")}" placeholder="e.g. used by Jeremy & MJ"></label></div>
+        <div class="btns" style="margin-top:10px"><button class="btn sm pri" id="vSaveB">Save</button><button class="btn sm" id="vCancel">Cancel</button>${ed.id ? '<button class="btn sm" id="vDel" style="margin-left:auto;color:#a0402b">Delete</button>' : ""}</div></div>` : ""}
+      ${it.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Account</th><th>Username</th><th>Password</th><th></th></tr></thead><tbody>${it.map(x => `<tr><td><b style="font-weight:500">${esc(x.name)}</b>${x.url ? `<div class="small"><a target="_blank" rel="noopener" href="${esc(x.url)}">${esc(x.url.replace(/^https?:\/\//, ""))}</a></div>` : ""}${x.notes ? `<div class="small muted">${esc(x.notes)}</div>` : ""}</td><td class="small">${esc(x.user || "")} ${x.user ? `<button class="btn sm vcp" data-v="user" data-id="${x.id}" title="Copy">📋</button>` : ""}</td><td class="small"><span class="vpw" data-id="${x.id}">••••••••</span> <button class="btn sm vsh" data-id="${x.id}" title="Show">👁</button><button class="btn sm vcp" data-v="pass" data-id="${x.id}" title="Copy">📋</button></td><td><button class="btn sm ved" data-id="${x.id}">Edit</button></td></tr>`).join("")}</tbody></table></div>` : (ed ? "" : '<p class="small muted">No logins yet. Tap ＋ Add login.</p>')}`;
+    const find = id => V.items.find(x => x.id === id);
+    $("vAdd").onclick = () => { V.edit = {}; vTouch(); renderVault() };
+    $("vLockB").onclick = () => vLock();
+    $("vChange").onclick = () => { V.edit = null; w.innerHTML = `<p class="small"><b>New master passphrase</b> (at least 12 characters). The old one will stop working.</p><div class="row" style="grid-template-columns:1fr 1fr;gap:10px"><label>New passphrase${pw("vP1")}</label><label>Type it again${pw("vP2")}</label></div><div class="btns" style="margin-top:10px"><button class="btn sm pri" id="vCh2">Change</button><button class="btn sm" id="vCh0">Cancel</button></div>`; bindEyes(); $("vCh0").onclick = () => renderVault(); $("vCh2").onclick = async () => { const a = $("vP1").value, b = $("vP2").value; if (a.length < 12) return toast("Use at least 12 characters."); if (a !== b) return toast("The two passphrases don't match."); $("vCh2").disabled = true; const oldK = V.key, oldS = V.salt; try { V.salt = crypto.getRandomValues(new Uint8Array(16)); V.key = await vKey(a, V.salt); await vSave(); vTouch(); renderVault(); toast("Passphrase changed") } catch (e) { V.key = oldK; V.salt = oldS; $("vCh2").disabled = false } } };
+    w.querySelectorAll(".ved").forEach(b => b.onclick = () => { V.edit = Object.assign({}, find(b.dataset.id)); vTouch(); renderVault() });
+    w.querySelectorAll(".vsh").forEach(b => b.onclick = () => { const s = w.querySelector(`.vpw[data-id="${b.dataset.id}"]`); const show = s.textContent.startsWith("•"); s.textContent = show ? find(b.dataset.id).pass || "" : "••••••••"; vTouch() });
+    w.querySelectorAll(".vcp").forEach(b => b.onclick = e => { copyText(find(b.dataset.id)[b.dataset.v] || "", e.target); vTouch() });
+    if (ed) {
+      $("vCancel").onclick = () => { V.edit = null; renderVault() };
+      $("vSaveB").onclick = async () => { const rec = { id: ed.id || "v" + Date.now().toString(36), name: $("vN").value.trim(), url: $("vU").value.trim(), user: $("vL").value.trim(), pass: $("vW").value, notes: $("vO").value.trim() }; if (!rec.name) return toast("Give the account a name."); const before = V.items; V.items = before.filter(x => x.id !== rec.id).concat(rec); $("vSaveB").disabled = true; try { await vSave(); V.edit = null; vTouch(); renderVault(); toast("Saved 🔐") } catch (e) { V.items = before; $("vSaveB").disabled = false } };
+      if (ed.id) $("vDel").onclick = async () => { const b = $("vDel"); if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Tap again to delete"; return } const before = V.items; V.items = before.filter(x => x.id !== ed.id); try { await vSave(); V.edit = null; renderVault(); toast("Deleted") } catch (e) { V.items = before } };
+    }
+  }
+  bindEyes();
+}
+function bindEyes() { document.querySelectorAll("#vaultWrap [data-eye]").forEach(b => b.onclick = () => { const i = $(b.dataset.eye); i.type = i.type === "password" ? "text" : "password" }) }
 
 function stayDetails(rows) {
   if (!rows.length) return '<p class="muted small">No stays this year.</p>';
